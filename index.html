@@ -749,6 +749,7 @@ body.aub-records-mode .records-panel.aub-records-open{display:block!important}
   const header=$('header.top'),main=$('main.wrap'),nav=$('.nav-sidebar'),recordPanel=$('.records-panel');if(!header||!main||!nav)return;
   const oldQr=header.querySelector('.top-qrcode img'),qr=oldQr?oldQr.src:'';
   header.innerHTML='<div class="aub-new-top"><div class="aub-ab-mark">AB</div><div class="aub-head-brand"><h1>AZIZ ULLAH <em>&amp; BROTHER</em></h1><p>IMPORT &amp; EXPORT - SHIPPING RECORDS</p><small>Global Trade&nbsp; • &nbsp;Reliable Service&nbsp; • &nbsp;Your Trusted Partner</small></div><div class="aub-header-ship"></div><div class="aub-arya-panel"><b>ARYAAN</b><span>Import Export Solutions</span>'+(qr?'<img class="aub-qr" src="'+esc(qr)+'" alt="Company QR code">':'')+'<small>✉ &nbsp;muhammadnabikhan38@gmail.com</small></div></div>';
+  const oldMetrics=main.querySelector('.dashboard-metrics'),oldShortcuts=main.querySelector('#aubRecordShortcuts'),oldAnalytics=main.querySelector('.analytics-row');if(oldMetrics)oldMetrics.remove();if(oldShortcuts)oldShortcuts.remove();if(oldAnalytics)oldAnalytics.remove();
   const oldQuick=nav.querySelector('.quick-actions');nav.innerHTML=
    '<div class="aub-side-brand"><span>AB</span><b>AZIZ ULLAH<br>&amp; BROTHER</b></div>'+
    '<a class="side-link active" href="#dashboard" data-nav-action="dashboard"><span class="ico">⌂</span>Dashboard</a>'+
