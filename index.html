@@ -376,7 +376,7 @@ body.app-locked{overflow:hidden}body.app-locked>header,body.app-locked>main{visi
 </body></html>`;
   const w=window.open('','_blank');
   if(!w){alert('Popup blocked hai. Browser mein popups allow karein, phir dobara try karein.');return;}
-  w.document.open();w.document.write(html);w.document.close();
+  w.document.open();w.document.write(html);w.document.close();if(range==='bl'){w.addEventListener('load',()=>{const table=w.document.querySelector('table');if(!table)return;const hr=table.tHead&&table.tHead.rows[table.tHead.rows.length-1];if(hr){const th=w.document.createElement('th');th.textContent='Hide';hr.appendChild(th);}const style=w.document.createElement('style');style.textContent='.bl-hide-cell button{background:#a52d37;color:#fff;border:0;border-radius:5px;padding:6px 9px;font-weight:700;cursor:pointer}@media print{.bl-hide-cell{display:none!important}}';w.document.head.appendChild(style);[...table.tBodies[0].rows].forEach((tr,i)=>{const td=w.document.createElement('td');td.className='bl-hide-cell';const btn=w.document.createElement('button');btn.type='button';btn.textContent='Hide';btn.onclick=()=>{const index=records.indexOf(rows[i]);if(index<0||!window.setGodamHidden){w.alert('Main app connection unavailable.');return;}window.setGodamHidden(index,true);tr.remove();};td.appendChild(btn);tr.appendChild(td);});});}
 }
 
 function csvQuote(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
