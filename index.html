@@ -695,7 +695,7 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
 <style id="aub-screenshot-dashboard-style">
 :root{--aub-navy:#061a3a;--aub-blue:#0a3b80;--aub-gold:#ffd326;--aub-paper:#edf4ff;--aub-ink:#101d36}
 body{background:#eaf2ff!important;color:var(--aub-ink)!important;font-family:Arial,Helvetica,sans-serif!important}
-header.top{padding:0!important;min-height:150px!important;border:0!important;border-bottom:4px solid #f8ce20!important;background:#071c46!important;overflow:hidden!important;box-shadow:0 5px 18px #001b4a35!important}
+#accountBar{display:none!important}header.top{padding:0!important;min-height:150px!important;border:0!important;border-bottom:4px solid #f8ce20!important;background:#071c46!important;overflow:hidden!important;box-shadow:0 5px 18px #001b4a35!important}
 .aub-new-top{height:150px;display:flex;align-items:stretch;position:relative;overflow:hidden;color:#fff;background:linear-gradient(90deg,#061a45 0%,#0a3471 38%,#0875b5 63%,#07316a 100%)}
 .aub-new-top:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#061a45 0%,#061a45 27%,#061a4590 48%,transparent 75%),url('https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=1800&q=85') center 46%/cover;opacity:.95}
 .aub-ab-mark{position:relative;z-index:1;width:190px;flex:0 0 190px;display:flex;align-items:center;justify-content:center;color:#ffd33e;font:italic 900 78px Georgia,serif;letter-spacing:-12px;text-shadow:0 3px 5px #0008;border-right:2px solid #e5c24b;margin:17px 0}
@@ -804,7 +804,7 @@ body.aub-records-mode .records-panel.aub-records-open{display:block!important}
    if(a==='dashboard'){home();return;}
    if(a==='cont'){if(typeof window.aubOpenContSheet==='function')window.aubOpenContSheet();else{showRecords();if(typeof window.addRow==='function')window.addRow();}active(a);return;}
    if(a==='bl'){if(typeof window.aubOpenBlSheet==='function')window.aubOpenBlSheet();else showRecords();active(a);return;}
-   if(a==='print-cont'){if(typeof window.printRecords==='function')window.printRecords(false,'main');return;}
+   if(a==='print-cont'){if(typeof window.clearFilters==='function')window.clearFilters();if(typeof window.printRecords==='function')window.printRecords(false,'main');return;}
    if(a==='print-bl'){if(typeof window.printRecords==='function')window.printRecords(false,'bl');return;}
    if(a==='print-all'){if(typeof window.printRecords==='function')window.printRecords();return;}
    if(a==='print-menu'){const x=$('#aubPrintSubmenu');if(x)x.classList.toggle('open');return;}
