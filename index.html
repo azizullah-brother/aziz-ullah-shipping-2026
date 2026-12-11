@@ -920,7 +920,7 @@ main.wrap{grid-column:2!important;grid-row:1 / span 2!important;min-width:0!impo
  const $=s=>document.querySelector(s);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function run(){
-  const header=$('header.top'),main=$('main.wrap'),nav=$('.nav-sidebar');if(!header||!main||!nav||$('#aubScreenshotDashboard'))return;
+  const header=$('header.top'),main=$('main.wrap'),nav=$('.nav-sidebar');if(!header||!main||!nav)return;const priorDashboard=$('#aubScreenshotDashboard');if(priorDashboard)priorDashboard.remove();
   const qr=header.querySelector('.top-qrcode img');
   header.innerHTML=`<div class="aub-new-top"><div class="aub-ab-mark">AB</div><div class="aub-head-brand"><h1>AZIZ ULLAH &amp; BROTHER</h1><p>Import • Export • Shipping Services</p></div><div class="aub-head-motto">Global Trade<br>Our Commitment</div>${qr?`<img class="aub-qr" src="${qr.src}" alt="Company QR code">`:''}<div class="aub-head-contact"><a href="tel:03133998202">☎ &nbsp;03133998202</a><a href="mailto:muhammadnabikhan38@gmail.com">✉ &nbsp;muhammadnabikhan38@gmail.com</a></div><div class="aub-admin-profile"><span class="aub-admin-avatar">♙</span><span><b id="aubDashUser">Admin</b><br><small>Administrator</small></span></div></div><div class="aub-ship-banner"><div class="aub-banner-aryaan">ARYAAN</div></div>`;
   const oldMetrics=$('.dashboard-metrics'),recordsPanel=$('.records-panel'),shortcuts=$('#aubRecordShortcuts');
