@@ -342,7 +342,7 @@ function getFilteredRows(){
   return records.filter(r=>r.godamHidden!==true&&(!q||cols.some(c=>String(r[c]||'').toLowerCase().includes(q)))&&Object.entries(sq).every(([c,v])=>!v||String(r[c]||'').toLowerCase().includes(v))&&Object.entries(filters).every(([c,v])=>!v||String(r[c]||'').trim()===v)&&(!rd||String(r['Recd Date']||'').trim().slice(0,10)===rd));
 }
 function printRecords(asPdf=false, range='all', filteredOnly=false){
-  let printCols=range==='main'?cols:range==='remaining'?cols.slice(9).filter(c=>!['FCL No','Lot No','PV No','Payment Detail','Recd Date','Godam'].includes(c)).concat(['Payment Detail','Recd Date','Godam']):cols;
+  const receivedPrintCols=['Date','CONT No','QTY','SIZE','Brand Name','PARTY','ETA Date','Lot No','Crop'];let printCols=range==='received'?receivedPrintCols:range==='main'?cols:range==='remaining'?cols.slice(9).filter(c=>!['FCL No','Lot No','PV No','Payment Detail','Recd Date','Godam'].includes(c)).concat(['Payment Detail','Recd Date','Godam']):cols;
   // Remaining Columns Print keeps all visible records. For each row, the
   // ETA Date-through-Godam cells are blank unless that same row has a Consignee.
   // Other columns remain visible; no stored records are changed or deleted.
@@ -350,7 +350,7 @@ function printRecords(asPdf=false, range='all', filteredOnly=false){
     ?records.filter(r=>r.godamHidden!==true)
     :range==='bl'?records.filter(r=>r.godamHidden!==true&&String(r['B/L No']||'').trim()!=='')
     :range==='main'?getFilteredRows().filter(r=>r.receivedCont!==true&&String(r['CONT No']||'').trim()!=='')
-    :range==='received'?records.filter(r=>r.receivedCont===true)
+    :range==='received'?records.filter(r=>r.receivedCont===true&&String(r['CONT No']||'').trim()!==''&&String(r['B/L No']||'').trim()==='')
     :(filteredOnly?getFilteredRows():records);
   const etaPrintIndex=printCols.findIndex(c=>c.trim().toLowerCase()==='eta date');
   const godamPrintIndex=printCols.findIndex(c=>c.trim().toLowerCase()==='godam');
