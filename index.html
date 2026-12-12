@@ -187,6 +187,8 @@ let aubGateMessage='';
 firebase.initializeApp(firebaseConfig);
 const aubAuth=firebase.auth(), aubDb=firebase.database();
 let aubUser=null, aubRole=null, aubRecordsRef=null, aubRoleRef=null, aubCloudReady=false, aubWriting=false, aubFirebaseReadError=null;
+// Serialize full-record cloud writes so an older pending save can never overwrite a newer edit.
+let aubSaveQueue=Promise.resolve();
 const secondaryApp=firebase.initializeApp(firebaseConfig,"AUBUserCreator");
 const secondaryAuth=secondaryApp.auth();
 aubAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
@@ -268,10 +270,25 @@ records=records.map(old=>{const row=Object.fromEntries(cols.map(c=>[c,'']));Obje
 async function save(){
   localStorage.setItem('aub_records_v2',JSON.stringify(records));
   if(aubUser&&aubUser.uid===ADMIN_UID&&aubCloudReady){
-    aubWriting=true;setSyncStatus('Saving '+records.length+' records to cloud…',true);
-    try{await aubDb.ref('records').set(encodeCloudRecords(records));setSyncStatus('All '+records.length+' records saved to cloud.',true);return true;}
-    catch(e){console.error(e);setSyncStatus('Save failed: '+(e.message||e.code||'check Firebase rules'),false);alert('Cloud save failed: '+e.message);return false;}
-    finally{aubWriting=false;}
+    const writeLatest=async()=>{
+      // Take the snapshot only when this queued write starts, not when it was requested.
+      const payload=encodeCloudRecords(records);
+      aubWriting=true;setSyncStatus('Saving '+records.length+' records to cloud…',true);
+      try{
+        await aubDb.ref('records').set(payload);
+        setSyncStatus('All '+records.length+' records saved to cloud.',true);
+        return true;
+      }catch(e){
+        console.error(e);
+        setSyncStatus('Save failed: '+(e.message||e.code||'check Firebase rules'),false);
+        alert('Cloud save failed: '+e.message);
+        return false;
+      }finally{aubWriting=false;}
+    };
+    // Chain every full-list write; recover the queue after a failed write so later edits can still save.
+    const pending=aubSaveQueue.then(writeLatest,writeLatest);
+    aubSaveQueue=pending.then(()=>undefined,()=>undefined);
+    return await pending;
   }
   if(aubUser&&aubUser.uid===ADMIN_UID&&!aubCloudReady)setSyncStatus('Not synced yet — waiting for Firebase connection.',false);
   return true;
