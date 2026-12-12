@@ -820,7 +820,8 @@ body.aub-records-mode .records-panel.aub-records-open{display:block!important}
    if(a==='consignee'){showRecords(r=>!!txt(r['CONT No'])&&!!txt(r['Consignee']));active(a);return;}
    if(a==='pending'){showRecords(r=>!!txt(r['CONT No'])&&!txt(r['Consignee']));active(a);return;}
    if(a==='arrivals'){showRecords(r=>{const d=dateOf(r['ETA Date']),n=d?days(d):999;return !!d&&n>=0&&n<=5&&(!!txt(r['B/L No'])||!!txt(r['FCL No']));});active(a);return;}
-   if(a==='godam'){if(typeof window.toggleGodamPage==='function')window.toggleGodamPage();active(a);return;}\n   if(a==='received-cont'){if(typeof window.toggleReceivedContPage==='function'){if(!document.getElementById('receivedContPage')||document.getElementById('receivedContPage').style.display==='none')window.toggleReceivedContPage();}active(a);return;}
+   if(a==='godam'){if(typeof window.toggleGodamPage==='function')window.toggleGodamPage();active(a);return;}
+   if(a==='received-cont'){if(typeof window.toggleReceivedContPage==='function'){if(!document.getElementById('receivedContPage')||document.getElementById('receivedContPage').style.display==='none')window.toggleReceivedContPage();}active(a);return;}
    if(a==='export'){if(typeof window.exportCSV==='function')window.exportCSV();return;}
    if(a==='backup'){if(typeof window.backup==='function')window.backup();return;}
    if(a==='restore'){const x=$('#file');if(x)x.click();return;}
