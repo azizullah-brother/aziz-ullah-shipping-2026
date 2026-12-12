@@ -257,7 +257,7 @@ async function toggleManagedUser(uid,active){if(!aubUser||aubUser.uid!==ADMIN_UI
 <script>
 // Existing shipping records interface continues below; Firebase login controls access.
 
-const cols=['Date','CONT No','QTY','SIZE','Brand Name','RAT ($)','Rat CNT','PARTY','SHIPMENT','ETA Date','Crop','Consignee','B/L No','Container Number','Godam','Recd Date','Payment Detail','Tax','Dubai party','FCL No','Lot No','PV No','DHL NO','Free Days','Bill No','Detail'];
+const cols=['Date','CONT No','QTY','SIZE','Brand Name','RAT ($)','Rat CNT','PARTY','SHIPMENT','ETA Date','Crop','Consignee','B/L No','Container Number','Godam','Recd Date','Payment Detail','Tax','Dubai party','FCL No','Lot No','PV No','DHL NO','Free Days','Bill No','Detail','Received CTN'];
 const dupCols=['CONT No','B/L No','FCL No'];
 const suggestionIds={'CONT No':'suggestCONT','B/L No':'suggestBL','FCL No':'suggestFCL','PARTY':'suggestPARTY'};
 const legacyMap={'Import Name':'Dubai party','CONT No #':'CONT No','B/L':'B/L No','FCL NO':'FCL No','Received Date':'Recd Date'};
