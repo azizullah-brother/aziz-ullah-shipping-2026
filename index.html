@@ -369,7 +369,7 @@ function printRecords(asPdf=false, range='all', filteredOnly=false, focusCont=''
   const rows=range==='remaining'
     ?records.filter(r=>r.godamHidden!==true)
     :(range==='bl'||range==='blnodhl'||range==='bl-linked')?records.filter(r=>(range==='bl-linked'||r.godamHidden!==true)&&String(r['B/L No']||'').trim()!==''&&(range!=='blnodhl'||!String(r['DHL NO']||'').trim())&&(!focusCont||String(r['CONT No']||'').trim().toLowerCase()===String(focusCont).trim().toLowerCase()))
-    :range==='cont-linked'?records.filter(r=>String(r['CONT No']||'').trim()!==''&&String(r['CONT No']||'').trim().toLowerCase()===String(focusCont||'').trim().toLowerCase()&&String(r['B/L No']||'').trim()===''):range==='main'?getFilteredRows().filter(r=>r.receivedCont!==true&&String(r['CONT No']||'').trim()!==''&&(!focusCont||String(r['CONT No']||'').trim().toLowerCase()===String(focusCont).trim().toLowerCase()))
+    :range==='cont-linked'?records.filter(r=>String(r['CONT No']||'').trim()!==''&&String(r['CONT No']||'').trim().toLowerCase()===String(focusCont||'').trim().toLowerCase()):range==='main'?getFilteredRows().filter(r=>r.receivedCont!==true&&String(r['CONT No']||'').trim()!==''&&(!focusCont||String(r['CONT No']||'').trim().toLowerCase()===String(focusCont).trim().toLowerCase()))
     :range==='received'?records.filter(r=>r.receivedCont===true&&String(r['CONT No']||'').trim()!==''&&String(r['B/L No']||'').trim()==='')
     :(filteredOnly?getFilteredRows():records);
   const etaPrintIndex=printCols.findIndex(c=>c.trim().toLowerCase()==='eta date');
