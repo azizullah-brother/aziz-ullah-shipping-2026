@@ -742,7 +742,7 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
  function renderEntryForm(){
  const form=document.getElementById('aubSheetEntryForm');const f=fields();
  form.innerHTML=f.map(([key,label])=>{const partyField=(activeSheet==='bl'&&(key==='Dubai party'||key==='Consignee'))||(activeSheet==='cont'&&key==='PARTY');const list=key==='Shipping Line'?' list="aubShippingLineOptions"':'';const hint=key==='Shipping Line'?'Type 2–3 letters (e.g. eve)':partyField?'Type 1–2 words to find a saved party':'';return '<label style="'+(partyField?'position:relative;z-index:2;':'')+'">'+escv(label)+'<input type="text"'+list+' data-new-field="'+escv(key)+'" placeholder="'+escv(hint||('Enter '+label))+'" autocomplete="off"></label>';}).join('');
- if(activeSheet==='bl'){
+ if(activeSheet==='bl'||activeSheet==='cont'){
   let popup=document.getElementById('aubPartySuggestPopup');
   if(!popup){popup=document.createElement('div');popup.id='aubPartySuggestPopup';popup.style.cssText='position:fixed;display:none;z-index:100500;max-height:240px;overflow-y:auto;background:#fff;border:2px solid #7652b5;border-radius:9px;box-shadow:0 10px 28px #18243b45;padding:2px;';document.body.appendChild(popup);}
   const readField=(r,want)=>{for(const [k,v] of Object.entries(r||{})){if(String(k).trim().toLocaleLowerCase()===want&&v!=null&&String(v).trim())return String(v).trim();}return '';};
