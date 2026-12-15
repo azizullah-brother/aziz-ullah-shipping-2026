@@ -743,20 +743,24 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
  const form=document.getElementById('aubSheetEntryForm');const f=fields();
  form.innerHTML=f.map(([key,label])=>{const partyField=(activeSheet==='bl'&&(key==='Dubai party'||key==='Consignee'))||(activeSheet==='cont'&&key==='PARTY');const list=key==='Shipping Line'?' list="aubShippingLineOptions"':'';const hint=key==='Shipping Line'?'Type 2–3 letters (e.g. eve)':partyField?'Type 1–2 words to find a saved party':'';return '<label style="'+(partyField?'position:relative;z-index:2;':'')+'">'+escv(label)+'<input type="text"'+list+' data-new-field="'+escv(key)+'" placeholder="'+escv(hint||('Enter '+label))+'" autocomplete="off"></label>';}).join('');
  if(activeSheet==='bl'||activeSheet==='cont'){
-  let popup=document.getElementById('aubPartySuggestPopup');
-  if(!popup){popup=document.createElement('div');popup.id='aubPartySuggestPopup';popup.style.cssText='position:fixed;display:none;z-index:100500;max-height:240px;overflow-y:auto;background:#fff;border:2px solid #7652b5;border-radius:9px;box-shadow:0 10px 28px #18243b45;padding:2px;';document.body.appendChild(popup);}
-  const readField=(r,want)=>{for(const [k,v] of Object.entries(r||{})){if(String(k).trim().toLocaleLowerCase()===want&&v!=null&&String(v).trim())return String(v).trim();}return '';};
-  const partyValues=(field)=>{const out=new Set();(Array.isArray(records)?records:[]).forEach(r=>{const keys=field==='Consignee'?['consignee','dubai party','party']:field==='PARTY'?['party','dubai party','consignee']:['dubai party','party','consignee'];keys.forEach(k=>{const n=readField(r,k);if(n)out.add(n);});});return [...out].sort((a,b)=>a.localeCompare(b));};
-  const hidePartyPopup=()=>{popup.style.display='none';popup.replaceChildren();};
-  const showPartyPopup=input=>{const q=String(input.value||'').trim().toLocaleLowerCase();popup.replaceChildren();if(!q){hidePartyPopup();return;}const field=input.dataset.newField;const matches=partyValues(field).filter(n=>n.toLocaleLowerCase().includes(q)).slice(0,12);if(!matches.length){hidePartyPopup();return;}matches.forEach(name=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='display:block;width:100%;text-align:left;padding:12px 13px;border:0;border-bottom:1px solid #e8eaf0;border-radius:0;background:#fff;color:#172b45;font-size:14px;font-weight:700;';const choose=ev=>{ev.preventDefault();input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));hidePartyPopup();input.focus();};b.addEventListener('pointerdown',choose);b.addEventListener('touchstart',choose,{passive:false});popup.appendChild(b);});const rect=input.getBoundingClientRect();const width=Math.min(Math.max(rect.width,220),window.innerWidth-12);popup.style.left=Math.max(6,Math.min(rect.left,window.innerWidth-width-6))+'px';popup.style.width=width+'px';const below=window.innerHeight-rect.bottom;popup.style.top=(below>180?rect.bottom+3:Math.max(6,rect.top-Math.min(240,Math.max(120,rect.top-8))-3))+'px';popup.style.display='block';};
-  const partySelector='[data-new-field="Dubai party"],[data-new-field="Consignee"],[data-new-field="PARTY"]';
-  form.oninput=e=>{const input=e.target.closest(partySelector);if(input)showPartyPopup(input);};
-  form.onfocusin=e=>{const input=e.target.closest(partySelector);if(input&&input.value.trim())showPartyPopup(input);};
-  form.onfocusout=e=>{if(e.target.matches(partySelector))setTimeout(()=>{if(!popup.matches(':hover'))hidePartyPopup();},300);};
-  form.onclick=e=>{if(!e.target.matches(partySelector)&&!e.target.closest('#aubPartySuggestPopup'))hidePartyPopup();};
-  window.addEventListener('scroll',hidePartyPopup,true);
-  window.addEventListener('resize',hidePartyPopup);
- }else{const p=document.getElementById('aubPartySuggestPopup');if(p){p.style.display='none';p.replaceChildren();}form.oninput=null;form.onfocusin=null;form.onfocusout=null;form.onclick=null;}
+  const readParty=(r,keys)=>{for(const [k,v] of Object.entries(r||{})){if(keys.includes(String(k).trim().toLowerCase())&&v!=null&&String(v).trim())return String(v).trim();}return '';};
+  const partyValues=(field)=>{const keys=field==='Consignee'?['consignee','dubai party','party']:field==='Dubai party'?['dubai party','party','consignee']:['party','dubai party','consignee'];const out=new Set();(Array.isArray(records)?records:[]).forEach(r=>{const n=readParty(r,keys);if(n)out.add(n);});return [...out].sort((a,b)=>a.localeCompare(b));};
+  const selector='[data-new-field="Dubai party"],[data-new-field="Consignee"],[data-new-field="PARTY"]';
+  const closeAll=()=>form.querySelectorAll('.aub-party-inline-list').forEach(x=>x.remove());
+  const showSuggestions=input=>{
+   closeAll();const q=String(input.value||'').trim().toLocaleLowerCase();if(!q)return;
+   const matches=partyValues(input.dataset.newField).filter(n=>n.toLocaleLowerCase().includes(q)).slice(0,15);if(!matches.length)return;
+   const label=input.closest('label');if(!label)return;
+   const list=document.createElement('div');list.className='aub-party-inline-list';
+   list.style.cssText='position:absolute;left:0;right:0;top:100%;z-index:100500;max-height:220px;overflow-y:auto;background:#fff;border:2px solid #7652b5;border-radius:8px;box-shadow:0 8px 24px #18243b35;padding:3px;';
+   matches.forEach(name=>{const item=document.createElement('button');item.type='button';item.textContent=name;item.style.cssText='display:block;width:100%;padding:11px 12px;text-align:left;border:0;border-bottom:1px solid #e8eaf0;background:#fff;color:#172b45;font-size:14px;font-weight:700;';const choose=ev=>{ev.preventDefault();input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));closeAll();input.focus();};item.addEventListener('pointerdown',choose);item.addEventListener('touchstart',choose,{passive:false});list.appendChild(item);});
+   label.appendChild(list);
+  };
+  form.oninput=e=>{const input=e.target.closest(selector);if(input)showSuggestions(input);};
+  form.onfocusin=e=>{const input=e.target.closest(selector);if(input&&input.value.trim())showSuggestions(input);};
+  form.onfocusout=e=>{if(e.target.matches(selector))setTimeout(closeAll,250);};
+  form.onclick=e=>{if(!e.target.closest('.aub-party-inline-list')&&!e.target.matches(selector))closeAll();};
+ }else{form.oninput=null;form.onfocusin=null;form.onfocusout=null;form.onclick=null;}
  if(activeSheet==='bl')loadOceanCarriers();
 }
 
