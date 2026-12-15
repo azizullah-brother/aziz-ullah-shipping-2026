@@ -326,29 +326,26 @@ function refreshDuplicateSuggestions(){
   [...dupCols,'PARTY'].forEach(c=>{const id=suggestionIds[c];let list=document.getElementById(id);if(!list){list=document.createElement('datalist');list.id=id;document.body.appendChild(list)}const vals=[...new Set(records.map(r=>String(r[c]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));list.innerHTML=vals.map(v=>`<option value="${esc(v)}"></option>`).join('')});
 }
 function removeRow(i){if(confirm('Delete this record?')){records.splice(i,1);save();render()}}
-async function setContOk(i,checked){
+function setContOk(i,checked){
   if(!aubUser||aubUser.uid!==ADMIN_UID||aubRole!=='admin'){alert('Only Admin can change OK marks.');return false;}
   if(!Array.isArray(records)||!records[i])return false;
-  const previous=records[i].contOk===true;
-  const next=!!checked;
+  const previous=records[i].contOk===true,next=!!checked;
   if(previous===next)return true;
   records[i].contOk=next;
-  // Save locally immediately; update only this flag in Firebase instead of rewriting every record.
   try{localStorage.setItem('aub_records_v2',JSON.stringify(records));}catch(e){}
   if(aubCloudReady&&aubDb){
-    try{
-      await aubDb.ref('records').child(String(i)).child('contOk').set(next);
-      return true;
-    }catch(e){
-      records[i].contOk=previous;
-      try{localStorage.setItem('aub_records_v2',JSON.stringify(records));}catch(_){}
+    aubDb.ref('records').child(String(i)).child('contOk').set(next).catch(e=>{
+      if(records[i]&&records[i].contOk===next){
+        records[i].contOk=previous;
+        try{localStorage.setItem('aub_records_v2',JSON.stringify(records));}catch(_){}
+        const btn=document.querySelector('#aubAllContactsPage button[data-cont-ok="'+i+'"]');
+        if(btn){btn.textContent=previous?'✓ OK':'OK';btn.style.background=previous?'#087b32':'#168a45';btn.setAttribute('aria-pressed',String(previous));}
+      }
       console.error('OK mark save failed:',e);
       setSyncStatus('OK mark save failed: '+(e.message||e.code||'check connection'),false);
-      return false;
-    }
-  }
-  if(aubUser&&aubUser.uid===ADMIN_UID){setSyncStatus('OK mark saved on this device; cloud is not connected.',false);return true;}
-  return false;
+    });
+  }else if(aubUser&&aubUser.uid===ADMIN_UID){setSyncStatus('OK mark saved on this device; cloud is not connected.',false);}
+  return true;
 }
 async function clearAllOkMarks(){
   if(!aubUser||aubUser.uid!==ADMIN_UID||aubRole!=='admin'){alert('Only Admin can clear OK marks.');return;}
@@ -839,18 +836,14 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
    document.body.appendChild(root);
    root.querySelector('#aubAllContactsBack').addEventListener('click',()=>{root.style.display='none';});
    root.querySelector('#aubAllContactsPrint').addEventListener('click',printAllContacts);
-   root.addEventListener('click',async e=>{
+   root.addEventListener('click',e=>{
     const btn=e.target.closest('button[data-cont-ok]');if(!btn)return;
     const i=Number(btn.getAttribute('data-cont-ok'));
     if(typeof aubUser==='undefined'||!aubUser||aubUser.uid!==ADMIN_UID||aubRole!=='admin'){alert('Only Admin can change OK marks.');return;}
     if(!records[i]||typeof setContOk!=='function')return;
     const next=!(records[i].contOk===true),row=btn.closest('tr');
-    btn.disabled=true;btn.textContent=next?'Saving…':'Saving…';
-    if(row)row.classList.toggle('aub-all-ok-row',next);
-    const saved=await setContOk(i,next);
-    btn.disabled=false;
-    if(saved){btn.textContent=next?'✓ OK':'OK';btn.style.background=next?'#087b32':'#168a45';}
-    else{if(row)row.classList.toggle('aub-all-ok-row',!next);btn.textContent=next?'OK':'✓ OK';btn.style.background=next?'#168a45':'#087b32';}
+    const saved=setContOk(i,next);
+    if(saved){btn.textContent=next?'✓ OK':'OK';btn.style.background=next?'#087b32':'#168a45';btn.setAttribute('aria-pressed',String(next));if(row)row.classList.toggle('aub-all-ok-row',next);}
    });
    root.addEventListener('click',e=>{
     const a=e.target.closest('a.aub-all-contact-bl-link');if(!a)return;
@@ -862,10 +855,10 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
   }
   root.style.display='block';render();
  }
- window.aubSetContOk=async function(i,checked){
+ window.aubSetContOk=function(i,checked){
   if(typeof aubUser==='undefined'||!aubUser||aubUser.uid!==ADMIN_UID||aubRole!=='admin'){alert('Only Admin can change OK marks.');return false;}
   if(!Array.isArray(records)||!records[i]){alert('Record nahi mila.');return false;}
-  return await setContOk(i,checked);
+  return setContOk(i,checked);
  };
  window.toggleAllContactsPage=toggle;
  window.renderAllContacts=render;
