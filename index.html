@@ -843,14 +843,6 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
   render();
   return records[i]&&records[i].contOk===!!checked;
  };
- // Direct delegated handler: keep All CONT No working even if the dashboard nav handler is bypassed.
- document.addEventListener('click',function(e){
-  const link=e.target&&e.target.closest?e.target.closest('[data-nav-action="all-contacts"]'):null;
-  if(!link)return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  try{toggle();}catch(err){console.error('All CONT No open error:',err);alert('All CONT No page open nahi ho saka. Page refresh karke dobara try karein.');}
- },true);
  window.toggleAllContactsPage=toggle;
  window.renderAllContacts=render;
 })();
@@ -929,7 +921,7 @@ body.aub-records-mode .records-panel.aub-records-open{display:block!important}
    '<a class="side-link" href="#tracking" data-nav-action="tracking"><span class="ico">⚓</span>Tracking</a>'+
    '<a class="side-link" href="#godam" data-nav-action="godam"><span class="ico">◉</span>Hide Godam Print</a>'+
    '<a class="side-link" id="aubReceivedContMenu" href="#received-cont" data-nav-action="received-cont"><span class="ico">📦</span>Received CONT No <span class="aub-nav-count" id="aubReceivedNavCount">0</span></a>'+
-   '<a class="side-link" href="#all-contacts" data-nav-action="all-contacts"><span class="ico">☎</span>All CONT No</a>'+
+   '<a class="side-link" href="#all-contacts" data-nav-action="all-contacts" onclick="event.preventDefault();event.stopPropagation();if(typeof window.toggleAllContactsPage===\'function\'){window.toggleAllContactsPage();}else{alert(\'All CONT No module load nahi hua. Page refresh karein.\');}return false;"><span class="ico">☎</span>All CONT No</a>'+
    '<a class="side-link" href="#settings" data-nav-action="settings"><span class="ico">⚙</span>Settings</a>'+
    '<a class="side-link admin-menu-only" href="#users" data-nav-action="users" style="display:none"><span class="ico">♟</span>Manage Users</a>'+
    '<a class="side-link admin-menu-only" href="#add-user" data-nav-action="add-user" style="display:none"><span class="ico">＋</span>Add User</a>'+
