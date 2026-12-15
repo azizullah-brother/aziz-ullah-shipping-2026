@@ -755,6 +755,68 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
 </script>
 
 
+
+<script id="aub-all-contacts-script">
+(function(){
+ const escCell=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function getRows(hidden){
+  const list=Array.isArray(window.records)?window.records:[];
+  return list.map((r,i)=>({r,i})).filter(x=>{
+   const cont=String(x.r['CONT No']||'').trim();
+   const isContact=cont!==''&&String(x.r['B/L No']||'').trim()==='';
+   return isContact&&(hidden?(x.r.godamHidden===true||x.r.receivedCont===true):(x.r.godamHidden!==true&&x.r.receivedCont!==true));
+  });
+ }
+ function render(){
+  const root=document.getElementById('aubAllContactsPage');if(!root)return;
+  const active=getRows(false),hidden=getRows(true);
+  const columns=['Date','CONT No','Rate','QTY','SIZE','Brand Name','PARTY','ETA Date','Lot No','Crop'];
+  const headers='<th>S.No</th>'+columns.map(c=>'<th>'+escCell(c)+'</th>').join('')+'<th>Source</th><th>OK</th>';
+  const make=(items,isHidden)=>items.length?items.map((x,n)=>{
+   const cells=columns.map(c=>{
+    const v=x.r[c]??'';
+    if(c==='CONT No'&&isHidden)return '<td><a href="#" class="aub-all-contact-bl-link" data-cont="'+escCell(v)+'" style="font-weight:900;color:#075b42;text-decoration:underline">'+escCell(v)+'</a></td>';
+    return '<td>'+escCell(v)+'</td>';
+   }).join('');
+   const source=x.r.godamHidden===true?'Hidden Godam':'Received CONT No';
+   return '<tr><td>'+(n+1)+'</td>'+cells+'<td>'+ (isHidden?source:'Add Contact Number Print List')+'</td><td><input type="checkbox" data-cont-ok="'+x.i+'" '+(x.r.contOk===true?'checked':'')+' '+((!window.aubUser||window.aubUser.uid!==window.ADMIN_UID||window.aubRole!=='admin')?'disabled':'')+' aria-label="OK"></td></tr>';
+  }).join(''):'<tr><td colspan="'+(columns.length+3)+'" style="text-align:center;padding:18px">No records found.</td></tr>';
+  root.querySelector('#aubAllActiveHead').innerHTML=headers;
+  root.querySelector('#aubAllHiddenHead').innerHTML=headers;
+  root.querySelector('#aubAllActiveBody').innerHTML=make(active,false);
+  root.querySelector('#aubAllHiddenBody').innerHTML=make(hidden,true);
+  root.querySelector('#aubAllActiveCount').textContent=active.length+' contacts';
+  root.querySelector('#aubAllHiddenCount').textContent=hidden.length+' hidden contacts';
+ }
+ function toggle(){
+  let root=document.getElementById('aubAllContactsPage');
+  if(!root){
+   root=document.createElement('section');root.id='aubAllContactsPage';
+   root.style.cssText='display:none;position:fixed;inset:0;z-index:100005;background:#f3f6fa;overflow:auto;padding:12px';
+   root.innerHTML='<div style="max-width:100%;margin:auto;background:white;border-radius:12px;padding:14px;box-shadow:0 3px 16px #0002"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;color:#123d67">All Contacts</h2><button type="button" id="aubAllContactsBack">← Back to Dashboard</button></div><p style="color:#526579">Active contacts first, followed by the separate Hidden Contacts Number Print Page. Click a hidden CONT No to view all matching B/L records, including Received and Hidden Godam.</p><h3 style="color:#145da0">1. Add Contact Number Print List</h3><span id="aubAllActiveCount" class="pill">0 contacts</span><div class="tablebox"><table><thead><tr id="aubAllActiveHead"></tr></thead><tbody id="aubAllActiveBody"></tbody></table></div><h3 style="color:#a52d37;margin-top:22px">2. Hidden Contacts Number Print Page</h3><span id="aubAllHiddenCount" class="pill">0 hidden contacts</span><div class="tablebox"><table><thead><tr id="aubAllHiddenHead"></tr></thead><tbody id="aubAllHiddenBody"></tbody></table></div></div>';
+   document.body.appendChild(root);
+   root.querySelector('#aubAllContactsBack').addEventListener('click',()=>{root.style.display='none';});
+   root.addEventListener('change',async e=>{
+    const cb=e.target.closest('input[data-cont-ok]');if(!cb)return;
+    const i=Number(cb.getAttribute('data-cont-ok'));
+    if(!window.aubUser||window.aubUser.uid!==window.ADMIN_UID||window.aubRole!=='admin'){cb.checked=!cb.checked;alert('Only Admin can change OK marks.');return;}
+    if(typeof window.setContOk==='function')await window.setContOk(i,cb.checked);
+   });
+   root.addEventListener('click',e=>{
+    const a=e.target.closest('a.aub-all-contact-bl-link');if(!a)return;
+    e.preventDefault();const cont=a.getAttribute('data-cont')||'';if(!cont.trim())return;
+    const target=window.open('','_blank');if(!target){alert('Please allow popups and try again.');return;}
+    if(typeof window.printRecords==='function')window.printRecords(false,'bl-linked',false,cont,target);
+    else{target.close();alert('B/L print function is unavailable.');}
+   });
+  }
+  root.style.display='block';render();
+ }
+ window.toggleAllContactsPage=toggle;
+ window.renderAllContacts=render;
+})();
+</script>
+
 </body></html>
 
 
@@ -828,6 +890,7 @@ body.aub-records-mode .records-panel.aub-records-open{display:block!important}
    '<a class="side-link" href="#tracking" data-nav-action="tracking"><span class="ico">⚓</span>Tracking</a>'+
    '<a class="side-link" href="#godam" data-nav-action="godam"><span class="ico">◉</span>Hide Godam Print</a>'+
    '<a class="side-link" id="aubReceivedContMenu" href="#received-cont" data-nav-action="received-cont"><span class="ico">📦</span>Received CONT No <span class="aub-nav-count" id="aubReceivedNavCount">0</span></a>'+
+   '<a class="side-link" href="#all-contacts" data-nav-action="all-contacts"><span class="ico">☎</span>All Contacts</a>'+
    '<a class="side-link" href="#settings" data-nav-action="settings"><span class="ico">⚙</span>Settings</a>'+
    '<a class="side-link admin-menu-only" href="#users" data-nav-action="users" style="display:none"><span class="ico">♟</span>Manage Users</a>'+
    '<a class="side-link admin-menu-only" href="#add-user" data-nav-action="add-user" style="display:none"><span class="ico">＋</span>Add User</a>'+
@@ -884,6 +947,7 @@ body.aub-records-mode .records-panel.aub-records-open{display:block!important}
    if(a==='arrivals'){showRecords(r=>{const d=dateOf(r['ETA Date']),n=d?days(d):999;return !!d&&n>=0&&n<=5&&(!!txt(r['B/L No'])||!!txt(r['FCL No']));});active(a);return;}
    if(a==='godam'){if(typeof window.toggleGodamPage==='function')window.toggleGodamPage();active(a);return;}
    if(a==='received-cont'){if(typeof window.toggleReceivedContPage==='function'){if(!document.getElementById('receivedContPage')||document.getElementById('receivedContPage').style.display==='none')window.toggleReceivedContPage();}active(a);return;}
+   if(a==='all-contacts'){if(typeof window.toggleAllContactsPage==='function')window.toggleAllContactsPage();active(a);return;}
    if(a==='export'){if(typeof window.exportCSV==='function')window.exportCSV();return;}
    if(a==='backup'){if(typeof window.backup==='function')window.backup();return;}
    if(a==='restore'){const x=$('#file');if(x)x.click();return;}
