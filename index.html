@@ -772,7 +772,7 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
   const columns=['Date','CONT No','Rate','QTY','SIZE','Brand Name','PARTY','ETA Date','Lot No','Crop'];
   const esc=v=>escCell(v);
   const table=(items,isHidden)=>'<table><thead><tr><th>S.No</th>'+columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>Source</th><th>OK</th></tr></thead><tbody>'+
-   (items.length?items.map((x,n)=>'<tr class="'+(x.r.contOk===true?'ok-row':'')+'"><td>'+ (n+1) +'</td>'+columns.map(c=>'<td>'+esc(x.r[c]??'')+'</td>').join('')+'<td>'+esc(isHidden?(x.r.godamHidden===true?'Hidden Godam':'Received CONT No'):'Add Contact Number Print List')+'</td><td>'+(x.r.contOk===true?'✓ OK':'')+'</td></tr>').join(''):'<tr><td colspan="'+(columns.length+3)+'" class="empty">No records found.</td></tr>')+'</tbody></table>';
+   (items.length?items.map((x,n)=>'<tr class="'+(x.r.contOk===true?'ok-row':'')+'" data-ok-row="'+x.i+'"><td>'+ (n+1) +'</td>'+columns.map(c=>'<td>'+esc(x.r[c]??'')+'</td>').join('')+'<td>'+esc(isHidden?(x.r.godamHidden===true?'Hidden Godam':'Received CONT No'):'Add Contact Number Print List')+'</td><td class="ok-action"><button type="button" data-ok-index="'+x.i+'" aria-pressed="'+(x.r.contOk===true?'true':'false')+'" onclick="savePrintOk(this,'+x.i+')" style="background:'+(x.r.contOk===true?'#087b32':'#168a45')+';color:white;border:0;border-radius:6px;padding:7px 12px;font-weight:900;cursor:pointer">'+(x.r.contOk===true?'✓ OK':'OK')+'</button></td></tr>').join(''):'<tr><td colspan="'+(columns.length+3)+'" class="empty">No records found.</td></tr>')+'</tbody></table>';
   const w=window.open('','_blank');if(!w){alert('Please allow popups and try again.');return;}
   const html='<!doctype html><html><head><meta charset="utf-8"><title>All CONT No - Print</title><style>'+
    '*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#15243b;margin:18px;font-size:16px;font-weight:800}'+
@@ -783,10 +783,10 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
    '.foot{margin-top:18px;border-top:1px solid #c8d2df;padding-top:7px;color:#65748a;font-size:9px;display:flex;justify-content:space-between}'+
    '@page{size:landscape;margin:10mm}@media print{body{margin:0}.head{-webkit-print-color-adjust:exact;print-color-adjust:exact}th,.section h2{ -webkit-print-color-adjust:exact;print-color-adjust:exact}button{display:none}}'+
    '</style></head><body><div class="head"><div class="brand">AZIZ ULLAH &amp; BROTHER<small>ARYAAN</small></div><div class="tag">ALL CONT NO<br>CONTACT REGISTER</div></div>'+
-   '<div class="meta"><b>Total Active: '+active.length+' &nbsp; | &nbsp; Hidden: '+hidden.length+' &nbsp; | &nbsp; Grand Total: '+(active.length+hidden.length)+'</b><span>Print Date: '+esc(new Date().toLocaleDateString())+'</span></div>'+
+   '<div class="meta"><b>Total Active: '+active.length+' &nbsp; | &nbsp; Hidden: '+hidden.length+' &nbsp; | &nbsp; Grand Total: '+(active.length+hidden.length)+'</b><span>Print Date: '+esc(new Date().toLocaleDateString())+'</span><button type="button" onclick="window.print()">Print</button></div>'+
    '<div class="section"><h2>1. Add Contact Number Print List</h2>'+table(active,false)+'</div>'+
    '<div class="section hidden"><h2>2. Hidden Contacts Number Print Page</h2>'+table(hidden,true)+'</div>'+
-   '<div class="foot"><span>AZIZ ULLAH &amp; BROTHER</span><span>All CONT No Register</span></div><script>window.onload=function(){setTimeout(function(){window.print()},350)};<\/script></body></html>';
+   '<div class="foot"><span>AZIZ ULLAH &amp; BROTHER</span><span>All CONT No Register</span></div><script>async function savePrintOk(btn,i){try{if(!window.opener||typeof window.opener.aubSetContOk!=="function"){alert("Main app se connection nahi mila. All CONT No page dobara khol kar print karein.");return;}const next=btn.getAttribute("aria-pressed")!=="true";const saved=await window.opener.aubSetContOk(i,next);if(!saved)return;const tr=btn.closest("tr");tr.classList.toggle("ok-row",next);btn.setAttribute("aria-pressed",String(next));btn.textContent=next?"✓ OK":"OK";btn.style.background=next?"#087b32":"#168a45";}catch(e){alert("OK status save nahi ho saka. Internet connection check karein.");}}</script></body></html>';
   w.document.open();w.document.write(html);w.document.close();
  }
  function render(){
@@ -836,6 +836,13 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
   }
   root.style.display='block';render();
  }
+ window.aubSetContOk=async function(i,checked){
+  if(typeof aubUser==='undefined'||!aubUser||aubUser.uid!==ADMIN_UID||aubRole!=='admin'){alert('Only Admin can change OK marks.');return false;}
+  if(!Array.isArray(records)||!records[i]){alert('Record nahi mila.');return false;}
+  await setContOk(i,checked);
+  render();
+  return records[i]&&records[i].contOk===!!checked;
+ };
  window.toggleAllContactsPage=toggle;
  window.renderAllContacts=render;
 })();
