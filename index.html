@@ -760,7 +760,7 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
 (function(){
  const escCell=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function getRows(hidden){
-  const list=Array.isArray(window.records)?window.records:[];
+  const list=typeof records!=='undefined'&&Array.isArray(records)?records:[];
   return list.map((r,i)=>({r,i})).filter(x=>{
    const cont=String(x.r['CONT No']||'').trim();
    const isContact=cont!==''&&String(x.r['B/L No']||'').trim()==='';
@@ -779,7 +779,7 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
     return '<td>'+escCell(v)+'</td>';
    }).join('');
    const source=x.r.godamHidden===true?'Hidden Godam':'Received CONT No';
-   return '<tr><td>'+(n+1)+'</td>'+cells+'<td>'+ (isHidden?source:'Add Contact Number Print List')+'</td><td><input type="checkbox" data-cont-ok="'+x.i+'" '+(x.r.contOk===true?'checked':'')+' '+((!window.aubUser||window.aubUser.uid!==window.ADMIN_UID||window.aubRole!=='admin')?'disabled':'')+' aria-label="OK"></td></tr>';
+   return '<tr><td>'+(n+1)+'</td>'+cells+'<td>'+ (isHidden?source:'Add Contact Number Print List')+'</td><td><input type="checkbox" data-cont-ok="'+x.i+'" '+(x.r.contOk===true?'checked':'')+' '+((typeof aubUser==='undefined'||!aubUser||aubUser.uid!==ADMIN_UID||aubRole!=='admin')?'disabled':'')+' aria-label="OK"></td></tr>';
   }).join(''):'<tr><td colspan="'+(columns.length+3)+'" style="text-align:center;padding:18px">No records found.</td></tr>';
   root.querySelector('#aubAllActiveHead').innerHTML=headers;
   root.querySelector('#aubAllHiddenHead').innerHTML=headers;
@@ -799,14 +799,14 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
    root.addEventListener('change',async e=>{
     const cb=e.target.closest('input[data-cont-ok]');if(!cb)return;
     const i=Number(cb.getAttribute('data-cont-ok'));
-    if(!window.aubUser||window.aubUser.uid!==window.ADMIN_UID||window.aubRole!=='admin'){cb.checked=!cb.checked;alert('Only Admin can change OK marks.');return;}
-    if(typeof window.setContOk==='function')await window.setContOk(i,cb.checked);
+    if(typeof aubUser==='undefined'||!aubUser||aubUser.uid!==ADMIN_UID||aubRole!=='admin'){cb.checked=!cb.checked;alert('Only Admin can change OK marks.');return;}
+    if(typeof setContOk==='function')await setContOk(i,cb.checked);
    });
    root.addEventListener('click',e=>{
     const a=e.target.closest('a.aub-all-contact-bl-link');if(!a)return;
     e.preventDefault();const cont=a.getAttribute('data-cont')||'';if(!cont.trim())return;
     const target=window.open('','_blank');if(!target){alert('Please allow popups and try again.');return;}
-    if(typeof window.printRecords==='function')window.printRecords(false,'bl-linked',false,cont,target);
+    if(typeof printRecords==='function')printRecords(false,'bl-linked',false,cont,target);
     else{target.close();alert('B/L print function is unavailable.');}
    });
   }
