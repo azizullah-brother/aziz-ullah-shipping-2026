@@ -200,9 +200,9 @@ function setSyncStatus(message,ok=true){const el=document.getElementById('syncSt
 // Firebase Realtime Database forbids '.', '#', '$', '/', '[', and ']' in object keys.
 // Store each shipping field under a safe positional key (f0, f1, ...) and
 // restore the original visible column names when reading from the cloud.
-function encodeCloudRecords(rows){return rows.map(row=>{const out={};cols.forEach((col,i)=>{out['f'+i]=row&&row[col]!=null?row[col]:'';});out.Rate=row&&row.Rate!=null?row.Rate:'';out.contOk=row&&row.contOk===true;out.godamHidden=row&&row.godamHidden===true;out.blHidden=row&&row.blHidden===true;out.receivedCont=row&&row.receivedCont===true;return out;});}
-function decodeCloudRecords(rows){return rows.map(row=>{if(!row||typeof row!=='object')return null;const out=Object.fromEntries(cols.map(c=>[c,'']));if(Object.keys(row).some(k=>/^f\d+$/.test(k))){cols.forEach((c,i)=>{if(Object.prototype.hasOwnProperty.call(row,'f'+i))out[c]=row['f'+i]??'';});}else{Object.keys(row).forEach(k=>{if(cols.includes(k))out[k]=row[k]??'';});}out.Rate=row.Rate??'';out.contOk=row.contOk===true;out.godamHidden=row.godamHidden===true;out.blHidden=row.blHidden===true;out.receivedCont=row.receivedCont===true;return out;}).filter(Boolean);}
-function forceLogout(message){stopRoleWatch();aubCloudReady=false;aubAuth.signOut().finally(()=>{aubUser=null;aubRole=null;document.getElementById('accountBar').style.display='none';showGate(message||'Your access has been removed by Admin.');});}
+function encodeCloudRecords(rows){return rows.map(row=>{const out={};cols.forEach((col,i)=>{out['f'+i]=row&&row[col]!=null?row[col]:'';});out.Rate=row&&row.Rate!=null?row.Rate:'';out.Item=row&&row.Item!=null?row.Item:'';out.contOk=row&&row.contOk===true;out.godamHidden=row&&row.godamHidden===true;out.blHidden=row&&row.blHidden===true;out.receivedCont=row&&row.receivedCont===true;return out;});}
+function decodeCloudRecords(rows){return rows.map(row=>{if(!row||typeof row!=='object')return null;const out=Object.fromEntries(cols.map(c=>[c,'']));if(Object.keys(row).some(k=>/^f\d+$/.test(k))){cols.forEach((c,i)=>{if(Object.prototype.hasOwnProperty.call(row,'f'+i))out[c]=row['f'+i]??'';});}else{Object.keys(row).forEach(k=>{if(cols.includes(k))out[k]=row[k]??'';});}out.Rate=row.Rate??'';out.Item=row.Item??'';out.contOk=row.contOk===true;out.godamHidden=row.godamHidden===true;out.blHidden=row.blHidden===true;out.receivedCont=row.receivedCont===true;return out;}).filter(Boolean);}
+function fillDefaultContItem(rows){let changed=false;(Array.isArray(rows)?rows:[]).forEach(row=>{if(row&&String(row['CONT No']||'').trim()&&!String(row['B/L No']||'').trim()&&!String(row.Item||'').trim()){row.Item='Almond Shelled';changed=true;}});return changed;}\nfunction forceLogout(message){stopRoleWatch();aubCloudReady=false;aubAuth.signOut().finally(()=>{aubUser=null;aubRole=null;document.getElementById('accountBar').style.display='none';showGate(message||'Your access has been removed by Admin.');});}
 async function startApp(user){aubUser=user;const admin=user.uid===ADMIN_UID;let roleData=null;
  if(!admin){const snap=await aubDb.ref('roles/'+user.uid).once('value');roleData=snap.val();if(!roleData||roleData.role!=='viewer'||roleData.active!==true){await aubAuth.signOut();showGate('This account is not active. Please contact Admin.');return;}}
  setAccess(admin?'admin':'viewer');unlockGate();
@@ -212,15 +212,15 @@ async function startApp(user){aubUser=user;const admin=user.uid===ADMIN_UID;let 
   aubFirebaseReadError=null;
   const data=snap.val();
   if(Array.isArray(data)){
-   records=decodeCloudRecords(data);localStorage.setItem('aub_records_v2',JSON.stringify(records));render();
+   records=decodeCloudRecords(data);const itemDefaultsAdded=fillDefaultContItem(records);localStorage.setItem('aub_records_v2',JSON.stringify(records));render();if(itemDefaultsAdded&&admin){aubDb.ref('records').set(encodeCloudRecords(records)).then(()=>setSyncStatus('Existing CONT entries updated with Almond Shelled.',true)).catch(e=>{console.error(e);setSyncStatus('Item defaults could not be saved: '+(e.message||e.code||'cloud error'),false);});}
    setSyncStatus('Connected — '+records.length+' records loaded.',true);
   }else if(data&&typeof data==='object'){
    const rows=Object.keys(data).sort((a,b)=>Number(a)-Number(b)).map(k=>data[k]).filter(Boolean);
-   records=decodeCloudRecords(rows);localStorage.setItem('aub_records_v2',JSON.stringify(records));render();
+   records=decodeCloudRecords(rows);const itemDefaultsAdded=fillDefaultContItem(records);localStorage.setItem('aub_records_v2',JSON.stringify(records));render();if(itemDefaultsAdded&&admin){aubDb.ref('records').set(encodeCloudRecords(records)).then(()=>setSyncStatus('Existing CONT entries updated with Almond Shelled.',true)).catch(e=>{console.error(e);setSyncStatus('Item defaults could not be saved: '+(e.message||e.code||'cloud error'),false);});}
    setSyncStatus('Connected — '+records.length+' records loaded.',true);
   }else if(!aubCloudReady&&admin){
    let local=[];try{local=JSON.parse(localStorage.getItem('aub_records_v2')||'[]')}catch(e){local=[]}
-   local=Array.isArray(local)?local.filter(r=>r&&Object.values(r).some(v=>String(v??'').trim()!=='' )&&!Object.values(r).some(v=>String(v??'').trim().toUpperCase()==='DEMO')):[];
+   local=Array.isArray(local)?local.filter(r=>r&&Object.values(r).some(v=>String(v??'').trim()!=='' )&&!Object.values(r).some(v=>String(v??'').trim().toUpperCase()==='DEMO')):[];fillDefaultContItem(local);
    if(local.length){setSyncStatus('Uploading '+local.length+' existing records from this device…',true);aubDb.ref('records').set(encodeCloudRecords(local)).then(()=>setSyncStatus('Uploaded '+local.length+' records to cloud.',true)).catch(e=>{console.error(e);setSyncStatus('Upload failed: '+(e.message||e.code||'permission error'),false);});}
    else{records=[];render();setSyncStatus('Connected — cloud is empty. New Admin entries will sync automatically.',true);}
   }else{
@@ -265,7 +265,7 @@ const suggestionIds={'CONT No':'suggestCONT','B/L No':'suggestBL','FCL No':'sugg
 const legacyMap={'Import Name':'Dubai party','CONT No #':'CONT No','B/L':'B/L No','FCL NO':'FCL No','Received Date':'Recd Date'};
 let records=[];let showHiddenGodamPage=false;try{records=JSON.parse(localStorage.getItem('aub_records_v2')||'[]')}catch(e){records=[]}
 // Migrate older saved rows into the complete 25-field layout without discarding entered values.
-records=records.map(old=>{const row=Object.fromEntries(cols.map(c=>[c,'']));Object.keys(old||{}).forEach(k=>{const target=legacyMap[k]||k;if(cols.includes(target))row[target]=old[k]??''});row.contOk=old?.contOk===true;row.godamHidden=old?.godamHidden===true;row.blHidden=old?.blHidden===true;return row;});
+records=records.map(old=>{const row=Object.fromEntries(cols.map(c=>[c,'']));Object.keys(old||{}).forEach(k=>{const target=legacyMap[k]||k;if(cols.includes(target))row[target]=old[k]??''});row.Item=old?.Item??'';row.contOk=old?.contOk===true;row.godamHidden=old?.godamHidden===true;row.blHidden=old?.blHidden===true;return row;});
 // Do not create demo rows: an empty device must never overwrite or seed the shared cloud database.
 async function save(){
   localStorage.setItem('aub_records_v2',JSON.stringify(records));
