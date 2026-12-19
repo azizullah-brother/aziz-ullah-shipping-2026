@@ -383,7 +383,7 @@ function printRecords(asPdf=false, range='all', filteredOnly=false, focusCont=''
   // ETA Date-through-Godam cells are blank unless that same row has a Consignee.
   // Other columns remain visible; no stored records are changed or deleted.
   const rows=range==='godam-hidden'
-    ?records.filter(r=>r.godamHidden===true)
+    ?records.filter(r=>r.godamHidden===true&&String(r['B/L No']||'').trim()!=='')
     :range==='remaining'
     ?records.filter(r=>r.godamHidden!==true)
     :(range==='bl'||range==='blnodhl'||range==='bl-linked')?records.filter(r=>(range==='bl-linked'||r.godamHidden!==true)&&String(r['B/L No']||'').trim()!==''&&(range!=='blnodhl'||!String(r['DHL NO']||'').trim())&&(!focusCont||String(r['CONT No']||'').trim().toLowerCase()===String(focusCont).trim().toLowerCase()))
@@ -397,7 +397,7 @@ function printRecords(asPdf=false, range='all', filteredOnly=false, focusCont=''
   const optionalBlCols={'DHL NO':'opt-col-dhl','Tax':'opt-col-tax','Bill No':'opt-col-bill','Free Days':'opt-col-free','Recd Date':'opt-col-recd'};
   const optionalBlClass=c=>optionalBlCols[c]||'';
   const optionalBlControls=(range==='bl'||range==='bl-linked')?'<fieldset class="optional-columns"><legend>Optional B/L Columns — select what to show</legend>'+[['DHL NO','dhl'],['Tax','tax'],['Bill No','bill'],['Free Days','free'],['Recd Date','recd']].map(([label,key])=>'<label><input type="checkbox" class="optional-bl-toggle" data-opt="'+key+'" checked> '+label+'</label>').join('')+'</fieldset>':'';
-  const rangeLabel=range==='godam-hidden'?'Hidden Godam — Complete Records':range==='cont-linked'?'CONT No Details for Selected Container':range==='bl-linked'?'B/L Records Linked to Received CONT No':range==='main'?'CONT No → ETA Date':range==='blnodhl'?'B/L Records without DHL No':range==='bl'?'B/L Records':range==='received'?'Received CONT No':range==='remaining'?'Remaining Columns':(filteredOnly?'Filtered Results':'All Columns');
+  const rangeLabel=range==='godam-hidden'?'Hidden Godam — B/L Records Only':range==='cont-linked'?'CONT No Details for Selected Container':range==='bl-linked'?'B/L Records Linked to Received CONT No':range==='main'?'CONT No → ETA Date':range==='blnodhl'?'B/L Records without DHL No':range==='bl'?'B/L Records':range==='received'?'Received CONT No':range==='remaining'?'Remaining Columns':(filteredOnly?'Filtered Results':'All Columns');
   const heading=asPdf?`PDF — ${rangeLabel.toUpperCase()}`:rangeLabel.toUpperCase();
   // Estimate each column from its longest visible value so the print table uses the needed width.
   const widths=printCols.map(c=>{const values=[c,...rows.map(r=>String(r[c]??''))];const longest=values.reduce((a,b)=>a.length>=b.length?a:b,'');return Math.max(105,Math.min(520,Math.ceil(longest.length*10.2+34)))});
