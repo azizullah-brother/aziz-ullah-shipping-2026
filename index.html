@@ -706,7 +706,7 @@ html,body{background:#f3f6fa!important;color:#1c2b3a!important;font-family:Segoe
 
 <script id="aub-separate-cont-bl-sheets">
 (function(){
- const contFields=[['Date','Date'],['CONT No','CONT No'],['Rate','Rate'],['QTY','QTY'],['SIZE','Size'],['Brand Name','Brand'],['PARTY','Party'],['ETA Date','ETA Date'],['Lot No','Lot No'],['Crop','Crop']];
+ const contFields=[['Date','Date'],['CONT No','CONT No'],['Item','Item'],['Rate','Rate'],['QTY','QTY'],['SIZE','Size'],['Brand Name','Brand'],['PARTY','Party'],['ETA Date','ETA Date'],['Lot No','Lot No'],['Crop','Crop']];
  const blFields=[['Date','Date'],['B/L No','B/L No'],['CONT No','CONT/Invoice No'],['Received CTN','Received CTN'],['Detail','Detail'],['Consignee','Consignee'],['ETA Date','ETA Date'],['Dubai party','Dubai Party'],['FCL No','FCL No'],['DHL NO','DHL No'],['Tax','Tax'],['Bill No','Bill No'],['Free Days','Free Days'],['Recd Date','Recd Date'],['Godam','Godown'],['Shipping Line','Shipping Line']];
  const blPrintFields=blFields.filter(([key])=>key!=='Shipping Line');
  let activeSheet=null;
