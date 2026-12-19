@@ -836,7 +836,8 @@ if(kind==='bl'){
     const note=doc.createElement('span');note.textContent='Unchecked columns will also be excluded from Print / Save as PDF.';note.style.cssText='flex-basis:100%;font-weight:600;color:#526579';panel.appendChild(note);
     tools.parentNode.insertBefore(panel,tools.nextSibling);refresh();
   }
-}
+ }
+ }
  document.addEventListener('click',e=>{const a=e.target.closest('[data-dash-action],[data-view]');if(!a)return;const action=a.dataset.dashAction||a.dataset.view;if(action==='cont'||action==='bl'){e.preventDefault();e.stopImmediatePropagation();show(action);}},true);
  document.addEventListener('click',e=>{const b=e.target.closest('.aub-print-cont-action,.aub-print-bl-action');if(!b)return;e.preventDefault();e.stopImmediatePropagation();printSheet(b.classList.contains('aub-print-cont-action')?'cont':'bl');},true);
  window.aubOpenContSheet=()=>show('cont');window.aubOpenBlSheet=()=>show('bl');window.aubOpenBlNoDhlSheet=()=>show('bl',true);window.aubOpenLinkedBL=(contNo,targetWindow=null)=>printRecords(false,'bl',false,contNo,targetWindow);window.aubOpenContPrintForBL=(contNo,targetWindow=null)=>printRecords(false,'main',false,contNo,targetWindow);
